@@ -1,0 +1,26 @@
+{
+  "name": "ReduceMyPDF - Free Online PDF Compressor",
+  "short_name": "ReduceMyPDF",
+  "description": "Shrink PDF file size and hit exact 100 KB, 200 KB, or email limits locally in your browser with zero server uploads.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fcfaf7",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

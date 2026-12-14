@@ -1,0 +1,13 @@
+# ReduceMyPDF
+> Free 100% client-side browser PDF compressor to reduce PDF file size, shrink PDF files, and make PDFs smaller without losing quality. Supports Light, Balanced, Extreme, and exact target KB caps (100 KB, 200 KB, 500 KB, 1 MB, or custom KB) with classic xref and PDF 1.5+ /ObjStm support.
+
+## Core Tools
+- [Reduce My PDF](https://reducemypdf.maharashtraboardsolutions.net/): Client-side PDF compressor with drag-and-drop batch upload, Light/Balanced/Extreme presets, Quick Size Chips, Pro Options (Max DPI, Grayscale, Strip Metadata, Flatten fallback), visual Page 1 preview, and pure JS ZIP export.
+- [Compress PDF to 100 KB](https://reducemypdf.maharashtraboardsolutions.net/compress-pdf-to-100kb/): Pre-tuned binary-search solver targeting strict 50 KB, 100 KB, and 150 KB portal upload caps.
+- [Compress PDF to 200 KB](https://reducemypdf.maharashtraboardsolutions.net/compress-pdf-to-200kb/): Pre-tuned solver for 200 KB, 300 KB, 500 KB, and 1 MB visa, resume, and application forms.
+- [Shrink PDF for Email](https://reducemypdf.maharashtraboardsolutions.net/shrink-pdf-for-email/): Balanced PDF attachment shrinker with 2 MB, 5 MB, and 10 MB chips for Gmail, Outlook, and corporate mail limits.
+
+## Policies
+- Zero server uploads: all PDF parsing, stream deflation, and image re-encoding run locally in browser RAM.
+- Contact: marathijosh143@gmail.com
+- Legal pages: /about/, /contact/, /privacy-policy/, /disclaimer/, /terms/
