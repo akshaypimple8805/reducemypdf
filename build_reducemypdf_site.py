@@ -73,6 +73,7 @@ RUNTIME_I18N_KEYS = (
     "targetClosest",
     "optAutoDpi",
     "previewUnavailable",
+    "mobile_see_result",
 )
 
 BRAND_SVG = (
@@ -192,7 +193,7 @@ def head_icons_html():
 def header_html(active="home", selected_lang="en", t=None, is_home=False):
     home_href = "/" if selected_lang == "en" else f"/{selected_lang}/"
     how_href = "#sec-how-it-works" if is_home else "/#sec-how-it-works"
-    start_href = "#calculator" if active in ("home", "target_100kb", "target_200kb", "email") else "/#calculator"
+    start_href = "#tool-shell" if active in ("home", "target_100kb", "target_200kb", "email") else "/#tool-shell"
     cls = lambda k: ' class="active" aria-current="page"' if active == k else ""
     return f"""  <header id="site-header" class="site-header">
     <div class="container header-inner">
@@ -314,6 +315,8 @@ def workbench_html(
             <span class="drop-zone-title">{html_lib.escape(d_title)}</span>
             <span class="drop-zone-hint">{html_lib.escape(t['dropHint'])}</span>
           </div>
+
+          <div id="upload-status-bar" class="upload-status-bar" hidden aria-live="polite"></div>
 
           <div class="utility-bar">
             <button id="btn-select-files" type="button">{html_lib.escape(t['btn_select_files'])}</button>

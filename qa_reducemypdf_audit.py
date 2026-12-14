@@ -411,7 +411,7 @@ def main():
             for req_id in SHARED_IDS:
                 if not has_id(txt, req_id):
                     errors.append(f"MISSING_LEGAL_ID:{rel}:{req_id}")
-            if 'href="/#calculator"' not in txt:
+            if 'href="/#tool-shell"' not in txt:
                 errors.append(f"LEGAL_START_LINK_BAD:{rel}")
             if folder == "contact" and (
                 "marathijosh143@gmail.com" not in txt

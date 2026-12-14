@@ -164,11 +164,12 @@
   function initNavDrawer() {
     var toggle = $('nav-toggle');
     var nav = $('main-nav');
+    var setOpen = function () {};
     if (toggle && nav) {
-      function setOpen(open) {
+      setOpen = function (open) {
         nav.classList.toggle('open', open);
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      }
+      };
       toggle.addEventListener('click', function () {
         setOpen(!nav.classList.contains('open'));
       });
@@ -184,15 +185,42 @@
       });
     }
 
+    function focusWorkbench(ev) {
+      var target = $('tool-shell') || $('drop-zone') || $('calculator');
+      if (!target) return false;
+      if (ev && ev.preventDefault) ev.preventDefault();
+      setOpen(false);
+      var header = $('site-header');
+      var offset = (header ? header.getBoundingClientRect().height : 64) + 12;
+      var top = Math.max(0, Math.round(target.getBoundingClientRect().top + window.pageYOffset - offset));
+      window.scrollTo({ top: top, behavior: 'smooth' });
+      var spot = $('drop-zone') || target;
+      spot.classList.remove('is-spotlight');
+      void spot.offsetWidth;
+      spot.classList.add('is-spotlight');
+      clearTimeout(spot._spotTimer);
+      spot._spotTimer = setTimeout(function () {
+        spot.classList.remove('is-spotlight');
+      }, 1500);
+      if (spot.focus) {
+        try {
+          spot.focus({ preventScroll: true });
+        } catch (err) {}
+      }
+      return true;
+    }
+
     var startBtn = $('nav-start-btn');
     if (startBtn) {
       startBtn.addEventListener('click', function (ev) {
-        var target = $('calculator') || $('tool-shell') || $('drop-zone');
-        if (target) {
-          ev.preventDefault();
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        focusWorkbench(ev);
       });
+    }
+
+    if (window.location.hash === '#tool-shell' || window.location.hash === '#calculator') {
+      setTimeout(function () {
+        focusWorkbench();
+      }, 90);
     }
   }
 
@@ -458,6 +486,15 @@
 
     var shell = $('tool-shell');
     var dropZone = $('drop-zone');
+    var uploadStatusBar = $('upload-status-bar');
+    if (!uploadStatusBar && dropZone && dropZone.parentNode) {
+      uploadStatusBar = document.createElement('div');
+      uploadStatusBar.id = 'upload-status-bar';
+      uploadStatusBar.className = 'upload-status-bar';
+      uploadStatusBar.hidden = true;
+      uploadStatusBar.setAttribute('aria-live', 'polite');
+      dropZone.parentNode.insertBefore(uploadStatusBar, dropZone.nextSibling);
+    }
     var fileInput = $('file-input');
     var selectBtn = $('btn-select-files');
     var demoBtn = $('btn-demo-sample');
@@ -681,7 +718,133 @@
       return '';
     }
 
+    function renderUploadStatus(customError, preloadingFiles) {
+      if (dropZone) {
+        dropZone.classList.toggle('has-files', state.items.length > 0);
+      }
+      if (!uploadStatusBar) return;
+
+      if (customError) {
+        uploadStatusBar.className = 'upload-status-bar is-error';
+        uploadStatusBar.hidden = false;
+        uploadStatusBar.innerHTML =
+          '<div class="upload-status-main">' +
+            '<span class="upload-status-icon" aria-hidden="true">!</span>' +
+            '<div class="upload-status-text">' +
+              '<span class="upload-status-name">' + escHtml(customError) + '</span>' +
+            '</div>' +
+          '</div>';
+        return;
+      }
+
+      if (preloadingFiles && preloadingFiles.length > 0) {
+        var firstPre = preloadingFiles[0];
+        var preLabel = preloadingFiles.length > 1
+          ? (preloadingFiles.length + ' PDF · ' + (firstPre.name || 'document.pdf'))
+          : (firstPre.name || 'document.pdf');
+        var preBytes = preloadingFiles.reduce(function (acc, f) { return acc + (f.size || 0); }, 0);
+        uploadStatusBar.className = 'upload-status-bar is-working';
+        uploadStatusBar.hidden = false;
+        uploadStatusBar.innerHTML =
+          '<div class="upload-status-main">' +
+            '<span class="upload-status-icon" aria-hidden="true">&#8230;</span>' +
+            '<div class="upload-status-text">' +
+              '<span class="upload-status-name">' + escHtml(preLabel) + '</span>' +
+              '<span class="upload-status-meta">' + escHtml(formatSize(preBytes)) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="upload-status-actions">' +
+            '<span class="status-badge is-working">' + escHtml(tx('statusCompressing', 'Compressing...')) + '</span>' +
+          '</div>';
+        return;
+      }
+
+      if (state.items.length === 0) {
+        uploadStatusBar.hidden = true;
+        uploadStatusBar.className = 'upload-status-bar';
+        uploadStatusBar.innerHTML = '';
+        return;
+      }
+
+      var origSum = 0;
+      var newSum = 0;
+      var workingCount = 0;
+      var doneCount = 0;
+      var errCount = 0;
+      state.items.forEach(function (it) {
+        origSum += it.origBytes;
+        if (it.status === 'compressing') workingCount++;
+        if (it.status === 'done') {
+          doneCount++;
+          newSum += it.newBytes;
+        } else {
+          newSum += it.origBytes;
+        }
+        if (it.status === 'error') errCount++;
+      });
+
+      var first = state.items[0];
+      var nameLabel = state.items.length > 1
+        ? (state.items.length + ' PDF · ' + first.name)
+        : first.name;
+
+      var barCls = 'upload-status-bar';
+      var iconGlyph = '&#10003;';
+      var badgeCls = 'status-badge';
+      var badgeText = tx('statusPending', 'Ready');
+      var metaLine = formatSize(origSum);
+      var jumpBtnHtml = '';
+
+      if (workingCount > 0) {
+        barCls += ' is-working';
+        iconGlyph = '&#8230;';
+        badgeCls += ' is-working';
+        badgeText = tx('statusCompressing', 'Compressing...');
+      } else if (errCount === state.items.length) {
+        barCls += ' is-error';
+        iconGlyph = '!';
+        badgeCls += ' is-error';
+        badgeText = tx('statusError', 'Error');
+        if (first && first.error) metaLine = first.error;
+      } else if (doneCount > 0) {
+        barCls += ' is-done';
+        badgeCls += ' is-done';
+        badgeText = tx('statusDone', 'Compressed');
+        var savedPct = origSum > 0 ? Math.round(((origSum - newSum) / origSum) * 100) : 0;
+        var signPct = savedPct >= 0 ? ('-' + savedPct + '%') : ('+' + Math.abs(savedPct) + '%');
+        metaLine = formatSize(origSum) + ' -> ' + formatSize(newSum) + ' (' + signPct + ')';
+        jumpBtnHtml = '<button type="button" class="upload-jump-btn">' + escHtml(tx('mobile_see_result', 'See Result')) + ' &darr;</button>';
+      }
+
+      uploadStatusBar.className = barCls;
+      uploadStatusBar.hidden = false;
+      uploadStatusBar.innerHTML =
+        '<div class="upload-status-main">' +
+          '<span class="upload-status-icon" aria-hidden="true">' + iconGlyph + '</span>' +
+          '<div class="upload-status-text">' +
+            '<span class="upload-status-name">' + escHtml(nameLabel) + '</span>' +
+            '<span class="upload-status-meta">' + escHtml(metaLine) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="upload-status-actions">' +
+          '<span class="' + badgeCls + '">' + escHtml(badgeText) + '</span>' +
+          jumpBtnHtml +
+        '</div>';
+    }
+
+    if (uploadStatusBar) {
+      uploadStatusBar.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('.upload-jump-btn') : null;
+        if (!btn || !resultCard) return;
+        var header = $('site-header');
+        var offset = (header ? header.getBoundingClientRect().height : 64) + 12;
+        var top = Math.max(0, Math.round(resultCard.getBoundingClientRect().top + window.pageYOffset - offset));
+        window.scrollTo({ top: top, behavior: 'smooth' });
+      });
+    }
+
     function renderFileList() {
+      renderUploadStatus();
       if (!fileListEl) return;
       if (state.items.length === 0) {
         fileListEl.innerHTML = '';
@@ -972,13 +1135,17 @@
       var arr = Array.prototype.slice.call(fileList || []);
       if (arr.length === 0) return;
 
+      renderUploadStatus('', arr);
+
       var added = 0;
+      var rejectedMsg = '';
       for (var i = 0; i < arr.length; i++) {
         if (state.items.length >= MAX_BATCH_FILES) break;
         var f = arr[i];
         var isPdf = (f.type && f.type.toLowerCase().indexOf('pdf') !== -1) || /\.pdf$/i.test(f.name || '');
         if (!isPdf) {
-          setStatusToast(tx('invalidPdfError', 'Please select valid PDF files.'), true);
+          rejectedMsg = tx('invalidPdfError', 'Please select valid PDF files.');
+          setStatusToast(rejectedMsg, true);
           continue;
         }
         var buf = await f.arrayBuffer();
@@ -1003,6 +1170,10 @@
       if (added > 0) {
         renderFileList();
         await runCompressionBatch();
+      } else if (rejectedMsg) {
+        renderUploadStatus(rejectedMsg);
+      } else {
+        renderUploadStatus();
       }
     }
 
