@@ -414,7 +414,7 @@ def main():
             if 'href="/#tool-shell"' not in txt:
                 errors.append(f"LEGAL_START_LINK_BAD:{rel}")
             if folder == "contact" and (
-                "marathijosh143@gmail.com" not in txt
+                "kpimple234+pdf@gmail.com" not in txt
                 or not has_id(txt, "contact-form")
                 or not has_id(txt, "btn-copy-email")
                 or not has_id(txt, "contact-status")

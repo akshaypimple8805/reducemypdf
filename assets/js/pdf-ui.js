@@ -240,7 +240,7 @@
     var copyBtn = $('btn-copy-email');
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
-        var email = copyBtn.getAttribute('data-email') || 'marathijosh143@gmail.com';
+        var email = copyBtn.getAttribute('data-email') || 'kpimple234+pdf@gmail.com';
         var doneLabel = tx('copiedEmail', 'Copied');
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(email).then(function () {
@@ -265,7 +265,7 @@
         var msgVal = msgInput ? String(msgInput.value || '').trim() : '';
         var valid = emailVal.indexOf('@') > 0 && msgVal.length >= 6;
         var text = valid
-          ? tx('contactSuccess', 'Message prepared for marathijosh143@gmail.com.')
+          ? tx('contactSuccess', 'Message prepared for kpimple234+pdf@gmail.com.')
           : tx('contactError', 'Please enter a valid email and message.');
         if (statusEl) {
           statusEl.textContent = text;
