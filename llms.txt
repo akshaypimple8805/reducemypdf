@@ -9,5 +9,5 @@
 
 ## Policies
 - Zero server uploads: all PDF parsing, stream deflation, and image re-encoding run locally in browser RAM.
-- Contact: kpimple234+pdf@gmail.com
+- Contact: marathijosh143@gmail.com
 - Legal pages: /about/, /contact/, /privacy-policy/, /disclaimer/, /terms/

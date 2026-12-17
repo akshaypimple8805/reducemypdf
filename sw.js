@@ -1,9 +1,9 @@
-const CACHE_NAME = "reducemypdf-eb8fa9b1";
+const CACHE_NAME = "reducemypdf-97f95ac2";
 const PRECACHE = [
   "/",
-  "/assets/css/styles.css?v=eb8fa9b1",
-  "/assets/js/pdf-engine.js?v=eb8fa9b1",
-  "/assets/js/pdf-ui.js?v=eb8fa9b1",
+  "/assets/css/styles.css?v=97f95ac2",
+  "/assets/js/pdf-engine.js?v=97f95ac2",
+  "/assets/js/pdf-ui.js?v=97f95ac2",
   "/manifest.webmanifest"
 ];
 

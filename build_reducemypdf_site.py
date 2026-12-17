@@ -22,7 +22,7 @@ import sys
 
 ROOT = r"d:\vehicle speed test blogger\reducemypdf.maharashtraboardsolutions.net"
 BASE = "https://reducemypdf.maharashtraboardsolutions.net"
-CONTACT_EMAIL = "kpimple234+pdf@gmail.com"
+CONTACT_EMAIL = "marathijosh143@gmail.com"
 GSC_META = "oMStCj0zk7dWoqtt4HiTJuTRxqi1zZ3og45bGlebfhA"
 LAST_UPDATED = "December 14, 2026"
 LAST_UPDATED_ISO = "2026-12-14"
